@@ -1,7 +1,7 @@
 package eu.shifo.pvp.v1_10_R1;
 
 import eu.shifo.pvp.RandomKB;
-import eu.shifo.pvp.config.Config;
+import eu.shifo.pvp.config.ConfigManager;
 import lib.net.jafama.FastMath;
 import net.minecraft.server.v1_10_R1.EntityPlayer;
 import net.minecraft.server.v1_10_R1.PacketPlayOutEntityVelocity;
@@ -25,7 +25,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public class KnockbackEvent implements Listener {
-    private final Config config = RandomKB.getInstance().getConfigManager().getConfig();
+    private final ConfigManager configManager = RandomKB.getInstance().getConfigManager();
     private static final Map<UUID, Boolean> SprintMap = new HashMap<>();
 
     @EventHandler
@@ -60,7 +60,7 @@ public class KnockbackEvent implements Listener {
             if (entity.velocityChanged) {
                 entity.velocityChanged = false;
                 event.setCancelled(true);
-                if (!config.getExperimentalSettings().isDoNotGoBackToOldVelocity()) {
+                if (!configManager.getConfig().getExperimentalSettings().isDoNotGoBackToOldVelocity()) {
                     entity.motX = event.getVelocity().getX();
                     entity.motY = event.getVelocity().getY();
                     entity.motZ = event.getVelocity().getZ();
@@ -85,7 +85,7 @@ public class KnockbackEvent implements Listener {
 
             EntityPlayer victim = ((CraftPlayer) event.getEntity()).getHandle();
             EntityPlayer attacker = ((CraftPlayer) event.getDamager()).getHandle();
-            boolean bettersprint = config.getOtherSettings().isBetterSprint();
+            boolean bettersprint = configManager.getConfig().getOtherSettings().isBetterSprint();
             if (victim.noDamageTicks > victim.maxNoDamageTicks / 2.0) {
                 return;
             }
@@ -104,9 +104,9 @@ public class KnockbackEvent implements Listener {
             }
 
             double d2 = attacker.locY - victim.locY;
-            double DistanceKBFriction = config.getDistanceKBFriction();
-            boolean isDistanceKBEnabled = config.getVerticalSettings().isEnableDistanceKB();
-            double Friction = config.getFriction();
+            double DistanceKBFriction = configManager.getConfig().getDistanceKBFriction();
+            boolean isDistanceKBEnabled = configManager.getConfig().getVerticalSettings().isEnableDistanceKB();
+            double Friction = configManager.getConfig().getFriction();
             double oldMotX = victim.motX;
             double oldMotY = victim.motY;
             double oldMotZ = victim.motZ;
@@ -114,7 +114,7 @@ public class KnockbackEvent implements Listener {
             victim.motY /= Friction;
             victim.motZ /= Friction;
             double d3 = 0.0;
-            double magnitude = config.getOtherSettings().isUseTrigonometryOnAllKB() ? 0.0 : FastMath.sqrt(d0 * d0 + d2 * d2 + d1 * d1);
+            double magnitude = configManager.getConfig().getOtherSettings().isUseTrigonometryOnAllKB() ? 0.0 : FastMath.sqrt(d0 * d0 + d2 * d2 + d1 * d1);
             if (isDistanceKBEnabled && !victim.onGround) {
                 if (d2 > 0.0) {
                     d3 = attacker.locY - attacker.fallDistance - victim.locY;
@@ -125,18 +125,18 @@ public class KnockbackEvent implements Listener {
                 d3 = d3 / FastMath.sqrt(d0 * d0 + d3 * d3 + d1 * d1) / DistanceKBFriction;
             }
 
-            double Horizontal = config.getHorizontal();
-            double ExtraHorizontal = config.getExtraHorizontal();
-            double Vertical = config.getVertical();
-            double ExtraVertical = config.getExtraVertical();
-            double KnockbackReductionHorizontal = config.getHorizontalSettings().getKnockbackReduction();
-            double KnockbackReductionVertical = config.getVerticalSettings().getKnockbackReduction();
-            double VerticalLimit = config.getVerticalSettings().getVerticalLimit();
-            if (!victim.onGround && config.getVerticalSettings().isAirKnockback()) {
-                Vertical = config.getAirVertical();
+            double Horizontal = configManager.getConfig().getHorizontal();
+            double ExtraHorizontal = configManager.getConfig().getExtraHorizontal();
+            double Vertical = configManager.getConfig().getVertical();
+            double ExtraVertical = configManager.getConfig().getExtraVertical();
+            double KnockbackReductionHorizontal = configManager.getConfig().getHorizontalSettings().getKnockbackReduction();
+            double KnockbackReductionVertical = configManager.getConfig().getVerticalSettings().getKnockbackReduction();
+            double VerticalLimit = configManager.getConfig().getVerticalSettings().getVerticalLimit();
+            if (!victim.onGround && configManager.getConfig().getVerticalSettings().isAirKnockback()) {
+                Vertical = configManager.getConfig().getAirVertical();
             }
 
-            if (config.getOtherSettings().isUseTrigonometryOnAllKB()) {
+            if (configManager.getConfig().getOtherSettings().isUseTrigonometryOnAllKB()) {
                 victim.g(-FastMath.sin(attacker.yaw * Math.PI / 180.0) * Horizontal, 0.0, FastMath.cos(attacker.yaw * Math.PI / 180.0) * Horizontal);
             } else {
                 victim.motX -= d0 / magnitude * Horizontal;
@@ -149,7 +149,7 @@ public class KnockbackEvent implements Listener {
                 victim.motY = VerticalLimit;
             }
 
-            if (config.getOtherSettings().isDeltaKnockback()) {
+            if (configManager.getConfig().getOtherSettings().isDeltaKnockback()) {
                 double[] delta = new double[]{victim.motX - oldMotX, victim.motY - oldMotY, victim.motZ - oldMotZ};
                 victim.motX = oldMotX + delta[0];
                 victim.motY = oldMotY + delta[1];
@@ -167,7 +167,7 @@ public class KnockbackEvent implements Listener {
                 conditionB |= 256;
             }
 
-            if (config.getOtherSettings().isBetterSprintReductionOnAllKB()) {
+            if (configManager.getConfig().getOtherSettings().isBetterSprintReductionOnAllKB()) {
                 conditionB |= 512;
             }
 
@@ -194,13 +194,13 @@ public class KnockbackEvent implements Listener {
                 victim.motX *= KnockbackReductionHorizontal;
                 victim.motY *= KnockbackReductionVertical;
                 victim.motZ *= KnockbackReductionHorizontal;
-                if (config.getOtherSettings().isBetterSprintStatusReset()) {
+                if (configManager.getConfig().getOtherSettings().isBetterSprintStatusReset()) {
                     SprintMap.put(victim.getUniqueID(), false);
                 }
             }
 
             victim.playerConnection.sendPacket(new PacketPlayOutEntityVelocity(victim));
-            if (!config.getExperimentalSettings().isDoNotGoBackToOldVelocity()) {
+            if (!configManager.getConfig().getExperimentalSettings().isDoNotGoBackToOldVelocity()) {
                 victim.motX = oldMotX;
                 victim.motY = oldMotY;
                 victim.motZ = oldMotZ;

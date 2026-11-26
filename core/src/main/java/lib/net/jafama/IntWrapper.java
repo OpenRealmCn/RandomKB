@@ -1,10 +1,10 @@
 package lib.net.jafama;
 
 public class IntWrapper {
-   public int value;
+    public int value;
 
-   @Override
-   public String toString() {
-      return Integer.toString(this.value);
-   }
+    @Override
+    public String toString() {
+        return Integer.toString(this.value);
+    }
 }

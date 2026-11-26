@@ -1,9 +1,6 @@
 package eu.shifo.pvp.v1_13_R2;
 
 import eu.shifo.pvp.RandomKB;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
 import lib.net.jafama.FastMath;
 import net.minecraft.server.v1_13_R2.EntityPlayer;
 import net.minecraft.server.v1_13_R2.PacketPlayOutEntityVelocity;
@@ -22,186 +19,190 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerVelocityEvent;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
 public class KnockbackEvent implements Listener {
-   private static final Map<UUID, Boolean> SprintMap = new HashMap<>();
+    private static final Map<UUID, Boolean> SprintMap = new HashMap<>();
 
-   @EventHandler
-   public void onPlayerJoinEvent(PlayerJoinEvent event) {
-      SprintMap.put(event.getPlayer().getUniqueId(), false);
-   }
+    @EventHandler
+    public void onPlayerJoinEvent(PlayerJoinEvent event) {
+        SprintMap.put(event.getPlayer().getUniqueId(), false);
+    }
 
-   @EventHandler
-   public void onPlayerQuitEvent(PlayerQuitEvent event) {
-      SprintMap.remove(event.getPlayer().getUniqueId());
-   }
+    @EventHandler
+    public void onPlayerQuitEvent(PlayerQuitEvent event) {
+        SprintMap.remove(event.getPlayer().getUniqueId());
+    }
 
-   @EventHandler(priority = EventPriority.LOWEST)
-   public void onPlayerVelocityEvent(PlayerVelocityEvent event) {
-      if (!event.isCancelled()) {
-         Player player = event.getPlayer();
-         EntityDamageEvent dmgEvent = player.getLastDamageCause();
-         if (dmgEvent == null) {
-            return;
-         }
-
-         DamageCause dmgCause = dmgEvent.getCause();
-         if (dmgCause != DamageCause.ENTITY_ATTACK) {
-            return;
-         }
-
-         EntityPlayer entity = ((CraftPlayer)player).getHandle();
-         if (!(((EntityDamageByEntityEvent)dmgEvent).getDamager() instanceof Player)) {
-            return;
-         }
-
-         if (entity.velocityChanged) {
-            entity.velocityChanged = false;
-            event.setCancelled(true);
-            if (!RandomKB.NoOldVelocity()) {
-               entity.motX = event.getVelocity().getX();
-               entity.motY = event.getVelocity().getY();
-               entity.motZ = event.getVelocity().getZ();
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onPlayerVelocityEvent(PlayerVelocityEvent event) {
+        if (!event.isCancelled()) {
+            Player player = event.getPlayer();
+            EntityDamageEvent dmgEvent = player.getLastDamageCause();
+            if (dmgEvent == null) {
+                return;
             }
 
-            PlayerVelocityEvent newEvent = new PlayerVelocityEvent(player, event.getVelocity());
-            Bukkit.getServer().getPluginManager().callEvent(newEvent);
-            if (!newEvent.getVelocity().equals(event.getVelocity())) {
-               event.setCancelled(false);
-               event.setVelocity(newEvent.getVelocity());
+            DamageCause dmgCause = dmgEvent.getCause();
+            if (dmgCause != DamageCause.ENTITY_ATTACK) {
+                return;
             }
-         }
-      }
-   }
 
-   @EventHandler(priority = EventPriority.MONITOR)
-   public void onEntityDamageByEntityEvent(EntityDamageByEntityEvent event) {
-      if (event.getEntity() instanceof Player && event.getDamager() instanceof Player && !event.isCancelled()) {
-         if (event.getDamage(DamageModifier.BLOCKING) != 0.0) {
-            return;
-         }
+            EntityPlayer entity = ((CraftPlayer) player).getHandle();
+            if (!(((EntityDamageByEntityEvent) dmgEvent).getDamager() instanceof Player)) {
+                return;
+            }
 
-         EntityPlayer victim = ((CraftPlayer)event.getEntity()).getHandle();
-         EntityPlayer attacker = ((CraftPlayer)event.getDamager()).getHandle();
-         if (victim.noDamageTicks > victim.maxNoDamageTicks / 2.0) {
-            return;
-         }
+            if (entity.velocityChanged) {
+                entity.velocityChanged = false;
+                event.setCancelled(true);
+                if (!RandomKB.NoOldVelocity()) {
+                    entity.motX = event.getVelocity().getX();
+                    entity.motY = event.getVelocity().getY();
+                    entity.motZ = event.getVelocity().getZ();
+                }
 
-         boolean bettersprint = RandomKB.BetterSprintDetectionEnabled();
-         if (bettersprint) {
-            SprintMap.put(attacker.getUniqueID(), attacker.isSprinting());
-         } else {
-            SprintMap.put(attacker.getUniqueID(), false);
-         }
+                PlayerVelocityEvent newEvent = new PlayerVelocityEvent(player, event.getVelocity());
+                Bukkit.getServer().getPluginManager().callEvent(newEvent);
+                if (!newEvent.getVelocity().equals(event.getVelocity())) {
+                    event.setCancelled(false);
+                    event.setVelocity(newEvent.getVelocity());
+                }
+            }
+        }
+    }
 
-         double d0 = attacker.locX - victim.locX;
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onEntityDamageByEntityEvent(EntityDamageByEntityEvent event) {
+        if (event.getEntity() instanceof Player && event.getDamager() instanceof Player && !event.isCancelled()) {
+            if (event.getDamage(DamageModifier.BLOCKING) != 0.0) {
+                return;
+            }
 
-         double d1;
-         for (d1 = attacker.locZ - victim.locZ; d0 * d0 + d1 * d1 < 1.0E-4; d1 = (FastMath.random() - FastMath.random()) * 0.01) {
-            d0 = (FastMath.random() - FastMath.random()) * 0.01;
-         }
+            EntityPlayer victim = ((CraftPlayer) event.getEntity()).getHandle();
+            EntityPlayer attacker = ((CraftPlayer) event.getDamager()).getHandle();
+            if (victim.noDamageTicks > victim.maxNoDamageTicks / 2.0) {
+                return;
+            }
 
-         double d2 = attacker.locY - victim.locY;
-         double DistanceKBFriction = RandomKB.getDistanceKBFriction();
-         boolean isDistanceKBEnabled = RandomKB.isDistanceKBEnabled();
-         double Friction = RandomKB.getFriction();
-         double oldMotX = victim.motX;
-         double oldMotY = victim.motY;
-         double oldMotZ = victim.motZ;
-         victim.motX /= Friction;
-         victim.motY /= Friction;
-         victim.motZ /= Friction;
-         double d3 = 0.0;
-         double magnitude = RandomKB.UseTrigonometry() ? 0.0 : FastMath.sqrt(d0 * d0 + d2 * d2 + d1 * d1);
-         if (isDistanceKBEnabled && !victim.onGround) {
-            if (d2 > 0.0) {
-               d3 = attacker.locY - attacker.fallDistance - victim.locY;
+            boolean bettersprint = RandomKB.BetterSprintDetectionEnabled();
+            if (bettersprint) {
+                SprintMap.put(attacker.getUniqueID(), attacker.isSprinting());
             } else {
-               d3 = d2;
+                SprintMap.put(attacker.getUniqueID(), false);
             }
 
-            d3 = d3 / FastMath.sqrt(d0 * d0 + d3 * d3 + d1 * d1) / DistanceKBFriction;
-         }
+            double d0 = attacker.locX - victim.locX;
 
-         double Horizontal = RandomKB.getHorizontal();
-         double ExtraHorizontal = RandomKB.getExtraHorizontal();
-         double Vertical = RandomKB.getVertical();
-         double ExtraVertical = RandomKB.getExtraVertical();
-         double KnockbackReductionHorizontal = RandomKB.getHorizontalKnockbackReduction();
-         double KnockbackReductionVertical = RandomKB.getVerticalKnockbackReduction();
-         double VerticalLimit = RandomKB.getVerticalLimit();
-         if (!victim.onGround && RandomKB.airKnockback()) {
-            Vertical = RandomKB.getAirVertical();
-         }
-
-         if (RandomKB.UseTrigonometry()) {
-            victim.f(-FastMath.sin(attacker.yaw * Math.PI / 180.0) * Horizontal, 0.0, FastMath.cos(attacker.yaw * Math.PI / 180.0) * Horizontal);
-         } else {
-            victim.motX -= d0 / magnitude * Horizontal;
-            victim.motZ -= d1 / magnitude * Horizontal;
-         }
-
-         victim.motY += d3;
-         victim.motY += Vertical;
-         if (victim.motY > VerticalLimit) {
-            victim.motY = VerticalLimit;
-         }
-
-         if (RandomKB.DeltaKnockback()) {
-            double[] delta = new double[]{victim.motX - oldMotX, victim.motY - oldMotY, victim.motZ - oldMotZ};
-            victim.motX = oldMotX + delta[0];
-            victim.motY = oldMotY + delta[1];
-            victim.motZ = oldMotZ + delta[2];
-         }
-
-         short i = (short)attacker.getBukkitEntity().getItemInHand().getEnchantmentLevel(Enchantment.KNOCKBACK);
-         if (attacker.isSprinting()) {
-            i++;
-         }
-
-         boolean sprintStatus = SprintMap.get(victim.getUniqueID()) != null ? SprintMap.get(victim.getUniqueID()) : false;
-         int conditionB = 0;
-         if (sprintStatus) {
-            conditionB |= 256;
-         }
-
-         if (RandomKB.KnockbackReductionOnAllKB()) {
-            conditionB |= 512;
-         }
-
-         boolean condition = (conditionB & 256) > 0 ? (conditionB & 512) > 0 : true;
-         if (i > 0 && condition) {
-            victim.f(
-               -FastMath.sin(attacker.yaw * Math.PI / 180.0) * i * ExtraHorizontal,
-               ExtraVertical,
-               FastMath.cos(attacker.yaw * Math.PI / 180.0) * i * ExtraHorizontal
-            );
-            if (!bettersprint) {
-               attacker.motX *= KnockbackReductionHorizontal;
-               if (attacker.motY > 0.0) {
-                  attacker.motY *= KnockbackReductionVertical;
-               }
-
-               attacker.motZ *= KnockbackReductionHorizontal;
+            double d1;
+            for (d1 = attacker.locZ - victim.locZ; d0 * d0 + d1 * d1 < 1.0E-4; d1 = (FastMath.random() - FastMath.random()) * 0.01) {
+                d0 = (FastMath.random() - FastMath.random()) * 0.01;
             }
 
-            attacker.setSprinting(false);
-         }
+            double d2 = attacker.locY - victim.locY;
+            double DistanceKBFriction = RandomKB.getDistanceKBFriction();
+            boolean isDistanceKBEnabled = RandomKB.isDistanceKBEnabled();
+            double Friction = RandomKB.getFriction();
+            double oldMotX = victim.motX;
+            double oldMotY = victim.motY;
+            double oldMotZ = victim.motZ;
+            victim.motX /= Friction;
+            victim.motY /= Friction;
+            victim.motZ /= Friction;
+            double d3 = 0.0;
+            double magnitude = RandomKB.UseTrigonometry() ? 0.0 : FastMath.sqrt(d0 * d0 + d2 * d2 + d1 * d1);
+            if (isDistanceKBEnabled && !victim.onGround) {
+                if (d2 > 0.0) {
+                    d3 = attacker.locY - attacker.fallDistance - victim.locY;
+                } else {
+                    d3 = d2;
+                }
 
-         if (sprintStatus) {
-            victim.motX *= KnockbackReductionHorizontal;
-            victim.motY *= KnockbackReductionVertical;
-            victim.motZ *= KnockbackReductionHorizontal;
-            if (RandomKB.BetterSprintStatusReset()) {
-               SprintMap.put(victim.getUniqueID(), false);
+                d3 = d3 / FastMath.sqrt(d0 * d0 + d3 * d3 + d1 * d1) / DistanceKBFriction;
             }
-         }
 
-         victim.playerConnection.sendPacket(new PacketPlayOutEntityVelocity(victim));
-         if (!RandomKB.NoOldVelocity()) {
-            victim.motX = oldMotX;
-            victim.motY = oldMotY;
-            victim.motZ = oldMotZ;
-         }
-      }
-   }
+            double Horizontal = RandomKB.getHorizontal();
+            double ExtraHorizontal = RandomKB.getExtraHorizontal();
+            double Vertical = RandomKB.getVertical();
+            double ExtraVertical = RandomKB.getExtraVertical();
+            double KnockbackReductionHorizontal = RandomKB.getHorizontalKnockbackReduction();
+            double KnockbackReductionVertical = RandomKB.getVerticalKnockbackReduction();
+            double VerticalLimit = RandomKB.getVerticalLimit();
+            if (!victim.onGround && RandomKB.airKnockback()) {
+                Vertical = RandomKB.getAirVertical();
+            }
+
+            if (RandomKB.UseTrigonometry()) {
+                victim.f(-FastMath.sin(attacker.yaw * Math.PI / 180.0) * Horizontal, 0.0, FastMath.cos(attacker.yaw * Math.PI / 180.0) * Horizontal);
+            } else {
+                victim.motX -= d0 / magnitude * Horizontal;
+                victim.motZ -= d1 / magnitude * Horizontal;
+            }
+
+            victim.motY += d3;
+            victim.motY += Vertical;
+            if (victim.motY > VerticalLimit) {
+                victim.motY = VerticalLimit;
+            }
+
+            if (RandomKB.DeltaKnockback()) {
+                double[] delta = new double[]{victim.motX - oldMotX, victim.motY - oldMotY, victim.motZ - oldMotZ};
+                victim.motX = oldMotX + delta[0];
+                victim.motY = oldMotY + delta[1];
+                victim.motZ = oldMotZ + delta[2];
+            }
+
+            short i = (short) attacker.getBukkitEntity().getItemInHand().getEnchantmentLevel(Enchantment.KNOCKBACK);
+            if (attacker.isSprinting()) {
+                i++;
+            }
+
+            boolean sprintStatus = SprintMap.get(victim.getUniqueID()) != null ? SprintMap.get(victim.getUniqueID()) : false;
+            int conditionB = 0;
+            if (sprintStatus) {
+                conditionB |= 256;
+            }
+
+            if (RandomKB.KnockbackReductionOnAllKB()) {
+                conditionB |= 512;
+            }
+
+            boolean condition = (conditionB & 256) > 0 ? (conditionB & 512) > 0 : true;
+            if (i > 0 && condition) {
+                victim.f(
+                        -FastMath.sin(attacker.yaw * Math.PI / 180.0) * i * ExtraHorizontal,
+                        ExtraVertical,
+                        FastMath.cos(attacker.yaw * Math.PI / 180.0) * i * ExtraHorizontal
+                );
+                if (!bettersprint) {
+                    attacker.motX *= KnockbackReductionHorizontal;
+                    if (attacker.motY > 0.0) {
+                        attacker.motY *= KnockbackReductionVertical;
+                    }
+
+                    attacker.motZ *= KnockbackReductionHorizontal;
+                }
+
+                attacker.setSprinting(false);
+            }
+
+            if (sprintStatus) {
+                victim.motX *= KnockbackReductionHorizontal;
+                victim.motY *= KnockbackReductionVertical;
+                victim.motZ *= KnockbackReductionHorizontal;
+                if (RandomKB.BetterSprintStatusReset()) {
+                    SprintMap.put(victim.getUniqueID(), false);
+                }
+            }
+
+            victim.playerConnection.sendPacket(new PacketPlayOutEntityVelocity(victim));
+            if (!RandomKB.NoOldVelocity()) {
+                victim.motX = oldMotX;
+                victim.motY = oldMotY;
+                victim.motZ = oldMotZ;
+            }
+        }
+    }
 }

@@ -14,11 +14,12 @@ plugins {
 
 dependencies {
     // :plugin drags in :core and every NMS module transitively.
-    implementation project(':plugin')
     implementation project(':core')
     implementation "org.spongepowered:configurate-core:${configurateVersion}"
     implementation "org.spongepowered:configurate-yaml:${configurateVersion}"
-    implementation "org.yaml:snakeyaml:${snakeyamlVersion}"
+
+    compileOnly("org.projectlombok:lombok:1.18.48")
+    annotationProcessor("org.projectlombok:lombok:1.18.48")
 }
 
 tasks.register('fatJar', com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar) {

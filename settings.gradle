@@ -12,7 +12,6 @@ rootProject.name = 'randomkb'
 // One module per NMS revision the plugin supports. This list must stay in sync
 // with the Bukkit.getVersion() dispatch in plugin/src/main/java/eu/shifo/pvp/VersionManager/Main.java
 include 'core'
-include 'plugin'
 include 'dist'
 include 'v1_8_R3'
 include 'v1_9_R2'

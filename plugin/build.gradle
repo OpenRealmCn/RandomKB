@@ -1,7 +1,0 @@
-// Plugin entry point: VersionManager.Main picks a listener by server version.
-// Depends on every NMS module so all listeners ship in the shaded jar.
-dependencies {
-    compileOnly "org.spigotmc:spigot-api:${spigotApiVersion}-R0.1-SNAPSHOT"
-    implementation project(':core')
-    rootProject.ext.nmsSpigotVersions.keySet().each { implementation project(":$it") }
-}

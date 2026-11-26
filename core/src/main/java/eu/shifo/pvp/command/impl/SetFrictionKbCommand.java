@@ -40,7 +40,7 @@ public class SetFrictionKbCommand extends RangeCommand {
       this.plugin.configManager().set("other.FrictionMin", min);
       this.plugin.configManager().set("other.FrictionMax", max);
       sender.sendMessage(this.prefix() + "Succesfuly updated friction knockback values.");
-      return false;
+      return true;
    }
 
    public List<String> complete(CommandSender sender, String[] args) {

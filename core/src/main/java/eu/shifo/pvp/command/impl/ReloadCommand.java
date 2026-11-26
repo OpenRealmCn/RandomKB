@@ -22,6 +22,6 @@ public class ReloadCommand extends SubCommand {
       // makes the command's effect visible in console.
       this.plugin.reloadConfiguration();
       sender.sendMessage(this.prefix() + "Configuration reloaded.");
-      return false;
+      return true;
    }
 }

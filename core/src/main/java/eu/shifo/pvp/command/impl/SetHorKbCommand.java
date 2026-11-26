@@ -55,7 +55,7 @@ public class SetHorKbCommand extends RangeCommand {
       this.plugin.configManager().set("knockback-horizontal.ExtraHorizontalMax", maxExtra);
       this.plugin.configManager().set("knockback-horizontal.KnockbackReduction", reduction);
       sender.sendMessage(this.prefix() + "Succesfuly updated horizontal knockback values.");
-      return false;
+      return true;
    }
 
    public List<String> complete(CommandSender sender, String[] args) {

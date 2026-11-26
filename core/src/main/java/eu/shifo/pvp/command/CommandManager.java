@@ -81,7 +81,7 @@ public final class CommandManager {
       if (command == null) {
          if (sender.hasPermission(PERMISSION)) {
             sender.sendMessage(usage());
-            return false;
+            return true;
          }
          return true;
       }

@@ -75,7 +75,7 @@ public class SetVerKbCommand extends RangeCommand {
       this.plugin.configManager().set("knockback-vertical.KnockbackReduction", reduction);
       this.plugin.configManager().set("knockback-vertical.VerticalLimit", limit);
       sender.sendMessage(this.prefix() + "Succesfuly updated vertical knockback values.");
-      return false;
+      return true;
    }
 
    public List<String> complete(CommandSender sender, String[] args) {

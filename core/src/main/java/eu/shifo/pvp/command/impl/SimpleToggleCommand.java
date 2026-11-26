@@ -52,7 +52,7 @@ public abstract class SimpleToggleCommand extends SubCommand {
       this.apply(this.plugin, enabled);
       this.persist(this.plugin, enabled);
       sender.sendMessage(this.prefix() + this.message() + (enabled ? " enabled" : " disabled") + this.suffix());
-      return false;
+      return true;
    }
 
    public List<String> complete(CommandSender sender, String[] args) {

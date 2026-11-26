@@ -45,7 +45,7 @@ public class DistanceKbCommand extends SubCommand {
       boolean enabled = RandomKB.isDistanceKBEnabled();
       this.plugin.configManager().set("knockback-vertical.EnableDistanceKB", enabled);
       sender.sendMessage(this.prefix() + "DistanceKB has been " + (enabled ? "enabled" : "disabled"));
-      return false;
+      return true;
    }
 
    public List<String> complete(CommandSender sender, String[] args) {

@@ -149,10 +149,11 @@ public final class ConfigManager {
          }
       }
 
-      // Unknown keys carried over from the file, minus anything the schema owns.
-      for (String key : ConfigSchema.keys()) {
-         unknown.remove(key);
-      }
+      // Unknown keys carried over from the file, minus anything this class owns.
+      // `language` must be excluded too: it is managed here, not by ConfigSchema,
+      // and forgetting it made every restart append another copy of itself.
+      removeOwned(unknown);
+      removeOwned(this.unknownKeys);
       unknown.putAll(this.unknownKeys);
 
       this.values.clear();
@@ -204,6 +205,32 @@ public final class ConfigManager {
       } catch (Exception failure) {
          // Cannot happen for a file we just wrote and re-verified; keep a usable node.
          return this.loader.createNode();
+      }
+   }
+
+   /**
+    * Drops keys this class is responsible for from an unknown-key map.
+    *
+    * <p>Covers every schema key plus {@code language}. Also drops
+    * {@code <section>.language}: earlier releases wrote the unknown-key block
+    * indented under the last section, so broken files contain the plugin's own
+    * {@code language} key nested as {@code experimental.language} and similar.
+    * Cleaning those up makes a corrupted file repair itself instead of growing
+    * another entry on every restart.
+    */
+   private static void removeOwned(Map<String, Object> unknown) {
+      for (String key : ConfigSchema.keys()) {
+         unknown.remove(key);
+      }
+      unknown.remove(LANGUAGE_KEY);
+      List<String> stale = new ArrayList<String>();
+      for (String key : unknown.keySet()) {
+         if (key.endsWith("." + LANGUAGE_KEY)) {
+            stale.add(key);
+         }
+      }
+      for (String key : stale) {
+         unknown.remove(key);
       }
    }
 
@@ -283,10 +310,14 @@ public final class ConfigManager {
                ? "【保留的未知设置】\n下面是原文件里存在、但插件当前不识别的设置，已经连同它们的值原样保留，不会被使用。\n如果你不需要，可以放心删除。"
                : "[Preserved unknown settings]\nThese keys existed in your file but are not recognised by this version.\nTheir values are preserved verbatim and they are ignored. It is safe to delete them.",
                "");
+         // Written unindented at the END of the file on purpose. Indenting these
+         // lines under the last section (e.g. `experimental:`) made YAML parse
+         // them as `experimental.language`, which then looked like a new unknown
+         // key on the next start and got appended again.
          for (Map.Entry<String, Object> entry : unknownKeys.entrySet()) {
-            appendComments(out, language == Language.CHINESE ? "未识别：原样保留。" : "Unknown key, preserved as-is.", "  ");
-            String leaf = entry.getKey().contains(".") ? entry.getKey().substring(entry.getKey().lastIndexOf('.') + 1) : entry.getKey();
-            out.append("  ").append(leaf).append(": ").append(format(entry.getValue())).append('\n');
+            out.append("# ").append(language == Language.CHINESE
+                  ? "未识别，原样保留。" : "Unknown key, preserved as-is.").append('\n');
+            out.append(entry.getKey()).append(": ").append(format(entry.getValue())).append('\n');
          }
       }
 

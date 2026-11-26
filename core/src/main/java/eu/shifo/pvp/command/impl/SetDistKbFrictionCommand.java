@@ -45,7 +45,7 @@ public class SetDistKbFrictionCommand extends RangeCommand {
       this.plugin.configManager().set("knockback-vertical.DistanceKBFrictionMin", min);
       this.plugin.configManager().set("knockback-vertical.DistanceKBFrictionMax", max);
       sender.sendMessage(this.prefix() + "Succesfuly updated distancekb friction values.");
-      return false;
+      return true;
    }
 
    public List<String> complete(CommandSender sender, String[] args) {

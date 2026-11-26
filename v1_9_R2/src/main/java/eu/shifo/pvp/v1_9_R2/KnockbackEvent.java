@@ -1,6 +1,7 @@
 package eu.shifo.pvp.v1_9_R2;
 
 import eu.shifo.pvp.RandomKB;
+import eu.shifo.pvp.config.Config;
 import lib.net.jafama.FastMath;
 import net.minecraft.server.v1_9_R2.EntityPlayer;
 import net.minecraft.server.v1_9_R2.PacketPlayOutEntityVelocity;
@@ -23,6 +24,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public class KnockbackEvent implements Listener {
+    private final Config config = RandomKB.getInstance().getConfigManager().getConfig();
     private static final Map<UUID, Boolean> SprintMap = new HashMap<>();
 
     @EventHandler
@@ -57,7 +59,7 @@ public class KnockbackEvent implements Listener {
             if (entity.velocityChanged) {
                 entity.velocityChanged = false;
                 event.setCancelled(true);
-                if (!RandomKB.NoOldVelocity()) {
+                if (!config.getExperimentalSettings().isDoNotGoBackToOldVelocity()) {
                     entity.motX = event.getVelocity().getX();
                     entity.motY = event.getVelocity().getY();
                     entity.motZ = event.getVelocity().getZ();
@@ -78,7 +80,7 @@ public class KnockbackEvent implements Listener {
         if (event.getEntity() instanceof Player && event.getDamager() instanceof Player && !event.isCancelled()) {
             EntityPlayer victim = ((CraftPlayer) event.getEntity()).getHandle();
             EntityPlayer attacker = ((CraftPlayer) event.getDamager()).getHandle();
-            boolean bettersprint = RandomKB.BetterSprintDetectionEnabled();
+            boolean bettersprint = config.getOtherSettings().isBetterSprint();
             if (victim.noDamageTicks > victim.maxNoDamageTicks / 2.0) {
                 return;
             }
@@ -97,9 +99,9 @@ public class KnockbackEvent implements Listener {
             }
 
             double d2 = attacker.locY - victim.locY;
-            double DistanceKBFriction = RandomKB.getDistanceKBFriction();
-            boolean isDistanceKBEnabled = RandomKB.isDistanceKBEnabled();
-            double Friction = RandomKB.getFriction();
+            double DistanceKBFriction = config.getDistanceKBFriction();
+            boolean isDistanceKBEnabled = config.getVerticalSettings().isEnableDistanceKB();
+            double Friction = config.getFriction();
             double oldMotX = victim.motX;
             double oldMotY = victim.motY;
             double oldMotZ = victim.motZ;
@@ -107,7 +109,7 @@ public class KnockbackEvent implements Listener {
             victim.motY /= Friction;
             victim.motZ /= Friction;
             double d3 = 0.0;
-            double magnitude = RandomKB.UseTrigonometry() ? 0.0 : FastMath.sqrt(d0 * d0 + d2 * d2 + d1 * d1);
+            double magnitude = config.getOtherSettings().isUseTrigonometryOnAllKB() ? 0.0 : FastMath.sqrt(d0 * d0 + d2 * d2 + d1 * d1);
             if (isDistanceKBEnabled && !victim.onGround) {
                 if (d2 > 0.0) {
                     d3 = attacker.locY - attacker.fallDistance - victim.locY;
@@ -118,18 +120,18 @@ public class KnockbackEvent implements Listener {
                 d3 = d3 / FastMath.sqrt(d0 * d0 + d3 * d3 + d1 * d1) / DistanceKBFriction;
             }
 
-            double Horizontal = RandomKB.getHorizontal();
-            double ExtraHorizontal = RandomKB.getExtraHorizontal();
-            double Vertical = RandomKB.getVertical();
-            double ExtraVertical = RandomKB.getExtraVertical();
-            double KnockbackReductionHorizontal = RandomKB.getHorizontalKnockbackReduction();
-            double KnockbackReductionVertical = RandomKB.getVerticalKnockbackReduction();
-            double VerticalLimit = RandomKB.getVerticalLimit();
-            if (!victim.onGround && RandomKB.airKnockback()) {
-                Vertical = RandomKB.getAirVertical();
+            double Horizontal = config.getHorizontal();
+            double ExtraHorizontal = config.getExtraHorizontal();
+            double Vertical = config.getVertical();
+            double ExtraVertical = config.getExtraVertical();
+            double KnockbackReductionHorizontal = config.getHorizontalSettings().getKnockbackReduction();
+            double KnockbackReductionVertical = config.getVerticalSettings().getKnockbackReduction();
+            double VerticalLimit = config.getVerticalSettings().getVerticalLimit();
+            if (!victim.onGround && config.getVerticalSettings().isAirKnockback()) {
+                Vertical = config.getAirVertical();
             }
 
-            if (RandomKB.UseTrigonometry()) {
+            if (config.getOtherSettings().isUseTrigonometryOnAllKB()) {
                 victim.g(-FastMath.sin(attacker.yaw * Math.PI / 180.0) * Horizontal, 0.0, FastMath.cos(attacker.yaw * Math.PI / 180.0) * Horizontal);
             } else {
                 victim.motX -= d0 / magnitude * Horizontal;
@@ -142,7 +144,7 @@ public class KnockbackEvent implements Listener {
                 victim.motY = VerticalLimit;
             }
 
-            if (RandomKB.DeltaKnockback()) {
+            if (config.getOtherSettings().isDeltaKnockback()) {
                 double[] delta = new double[]{victim.motX - oldMotX, victim.motY - oldMotY, victim.motZ - oldMotZ};
                 victim.motX = oldMotX + delta[0];
                 victim.motY = oldMotY + delta[1];
@@ -160,7 +162,7 @@ public class KnockbackEvent implements Listener {
                 conditionB |= 256;
             }
 
-            if (RandomKB.KnockbackReductionOnAllKB()) {
+            if (config.getOtherSettings().isBetterSprintReductionOnAllKB()) {
                 conditionB |= 512;
             }
 
@@ -187,13 +189,13 @@ public class KnockbackEvent implements Listener {
                 victim.motX *= KnockbackReductionHorizontal;
                 victim.motY *= KnockbackReductionVertical;
                 victim.motZ *= KnockbackReductionHorizontal;
-                if (RandomKB.BetterSprintStatusReset()) {
+                if (config.getOtherSettings().isBetterSprintStatusReset()) {
                     SprintMap.put(victim.getUniqueID(), false);
                 }
             }
 
             victim.playerConnection.sendPacket(new PacketPlayOutEntityVelocity(victim));
-            if (!RandomKB.NoOldVelocity()) {
+            if (!config.getExperimentalSettings().isDoNotGoBackToOldVelocity()) {
                 victim.motX = oldMotX;
                 victim.motY = oldMotY;
                 victim.motZ = oldMotZ;

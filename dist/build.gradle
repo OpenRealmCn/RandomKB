@@ -13,7 +13,7 @@ plugins {
 }
 
 dependencies {
-    // :plugin drags in :core and every NMS module transitively.
+    implementation project(':plugin')
     implementation project(':core')
     implementation "org.spongepowered:configurate-core:${configurateVersion}"
     implementation "org.spongepowered:configurate-yaml:${configurateVersion}"

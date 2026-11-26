@@ -1,0 +1,5 @@
+dependencies {
+    implementation project(":core")
+    compileOnly "org.spigotmc:spigot-api:${spigotApiVersion}-R0.1-SNAPSHOT"
+    rootProject.ext.nmsSpigotVersions.keySet().each { implementation project(":$it") }
+}

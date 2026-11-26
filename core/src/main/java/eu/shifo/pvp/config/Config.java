@@ -1,87 +1,157 @@
 package eu.shifo.pvp.config;
 
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
+
+import java.util.Random;
 
 @Data
 @ConfigSerializable
 public class Config {
-    @Setting("knockback-horizontal.HorizontalMin")
-    private double HorizontalMin = 0.39;
 
-    @Setting("knockback-horizontal.HorizontalMax")
-    private double HorizontalMax = 0.41;
+    @Setting("knockback-horizontal")
+    private HorizontalSettings horizontalSettings = new HorizontalSettings();
 
-    @Setting("knockback-vertical.VerticalMin")
-    private double VerticalMin = 0.39;
+    @Setting("knockback-vertical")
+    private VerticalSettings verticalSettings = new VerticalSettings();
 
-    @Setting("knockback-vertical.VerticalMax")
-    private double VerticalMax = 0.41;
+    @Setting("other")
+    private OtherSettings otherSettings = new OtherSettings();
 
-    @Setting("knockback-vertical.AirVerticalMin")
-    private double AirVerticalMin = 0.0;
+    @Setting("experimental")
+    private ExperimentalSettings experimentalSettings = new ExperimentalSettings();
 
-    @Setting("knockback-vertical.AirVerticalMax")
-    private double AirVerticalMax = 0.0;
+    public double getHorizontal() {
+        return randomization(horizontalSettings.getHorizontalMin(), horizontalSettings.getHorizontalMax());
+    }
 
-    @Setting("knockback-horizontal.ExtraHorizontalMin")
-    private double ExtraHorizontalMin = 0.48;
+    public double getExtraHorizontal() {
+        return randomization(horizontalSettings.getExtraHorizontalMin(), horizontalSettings.getExtraHorizontalMax());
+    }
 
-    @Setting("knockback-horizontal.ExtraHorizontalMax")
-    private double ExtraHorizontalMax = 0.52;
+    public double getVertical() {
+        return randomization(verticalSettings.getVerticalMin(), verticalSettings.getVerticalMax());
+    }
 
-    @Setting("knockback-vertical.ExtraVerticalMin")
-    private double ExtraVerticalMin = 0.095;
+    public double getExtraVertical() {
+        return randomization(verticalSettings.getExtraVerticalMin(), verticalSettings.getExtraVerticalMax());
+    }
 
-    @Setting("knockback-vertical.ExtraVerticalMax")
-    private double ExtraVerticalMax = 0.105;
+    public double getAirVertical() {
+        return randomization(verticalSettings.getAirVerticalMin(), verticalSettings.getAirVerticalMax());
+    }
 
-    @Setting("knockback-vertical.DistanceKBFrictionMin")
-    private double DistanceKBFrictionMin = 3.5;
+    public double getFriction() {
+        return randomization(otherSettings.getFrictionMin(), otherSettings.getFrictionMax());
+    }
 
-    @Setting("knockback-vertical.DistanceKBFrictionMax")
-    private double DistanceKBFrictionMax = 4.0;
+    public double getDistanceKBFriction() {
+        return randomization(verticalSettings.getDistanceKBFrictionMin(), verticalSettings.getDistanceKBFrictionMax());
+    }
 
-    @Setting("knockback-vertical.EnableDistanceKB")
-    private boolean EnableDistanceKB = false;
+    private static final Random RANDOM = new Random();
 
-    @Setting("knockback-horizontal.KnockbackReduction")
-    private double KnockbackReductionHorizontal = 0.6;
+    private static double randomization(double d0, double d1) {
+        return d0 >= d1 ? d0 : RANDOM.nextDouble() * (d1 - d0) + d0;
+    }
 
-    @Setting("knockback-vertical.KnockbackReduction")
-    private double KnockbackReductionVertical = 1.0;
+    @Data
+    @NoArgsConstructor
+    @ConfigSerializable
+    public static class HorizontalSettings {
+        @Setting("HorizontalMin")
+        private double HorizontalMin = 0.39;
 
-    @Setting("other.FrictionMin")
-    private double FrictionMin = 1.9;
+        @Setting("HorizontalMax")
+        private double HorizontalMax = 0.41;
 
-    @Setting("other.FrictionMax")
-    private double FrictionMax = 2.1;
+        @Setting("ExtraHorizontalMin")
+        private double ExtraHorizontalMin = 0.48;
 
-    @Setting("knockback-vertical.AirKnockback")
-    private boolean AirKnockback = false;
+        @Setting("ExtraHorizontalMax")
+        private double ExtraHorizontalMax = 0.52;
 
-    @Setting("other.BetterSprint")
-    private boolean BetterSprintDetection = false;
+        @Setting("KnockbackReduction")
+        private double KnockbackReduction = 0.6;
+    }
 
-    @Setting("other.KnockbackResistance")
-    private boolean KnockbackResistance = false;
+    @Data
+    @NoArgsConstructor
+    @ConfigSerializable
+    public static class VerticalSettings {
+        @Setting("VerticalMin")
+        private double VerticalMin = 0.39;
 
-    @Setting("other.DeltaKnockback")
-    private boolean DeltaKnockback = true;
+        @Setting("VerticalMax")
+        private double VerticalMax = 0.41;
 
-    @Setting("experimental.DoNotGoBackToOldVelocity")
-    private boolean DoNotGoBackToOldVelocity = false;
+        @Setting("AirVerticalMin")
+        private double AirVerticalMin = 0.0;
 
-    @Setting("other.BetterSprintStatusReset")
-    private boolean BetterSprintStatusReset = true;
+        @Setting("AirVerticalMax")
+        private double AirVerticalMax = 0.0;
 
-    @Setting("knockback-vertical.VerticalLimit")
-    private double VerticalLimit = 0.4;
+        @Setting("ExtraVerticalMin")
+        private double ExtraVerticalMin = 0.095;
 
-    @Setting("other.UseTrigonometryOnAllKB")
-    private boolean UseTrigonometry = false;
+        @Setting("ExtraVerticalMax")
+        private double ExtraVerticalMax = 0.105;
 
-    @Setting("other.BetterSprintReductionOnAllKB")
-    private boolean KnockbackReductionOnAllKB = false;
+        @Setting("DistanceKBFrictionMin")
+        private double DistanceKBFrictionMin = 3.5;
+
+        @Setting("DistanceKBFrictionMax")
+        private double DistanceKBFrictionMax = 4.0;
+
+        @Setting("EnableDistanceKB")
+        private boolean EnableDistanceKB = false;
+
+        @Setting("KnockbackReduction")
+        private double KnockbackReduction = 1.0;
+
+        @Setting("AirKnockback")
+        private boolean AirKnockback = false;
+
+        @Setting("VerticalLimit")
+        private double VerticalLimit = 0.4;
+    }
+
+    @Data
+    @NoArgsConstructor
+    @ConfigSerializable
+    public static class OtherSettings {
+        @Setting("FrictionMin")
+        private double FrictionMin = 1.9;
+
+        @Setting("FrictionMax")
+        private double FrictionMax = 2.1;
+
+        @Setting("BetterSprint")
+        private boolean BetterSprint = false;
+
+        @Setting("KnockbackResistance")
+        private boolean KnockbackResistance = false;
+
+        @Setting("DeltaKnockback")
+        private boolean DeltaKnockback = true;
+
+        @Setting("BetterSprintStatusReset")
+        private boolean BetterSprintStatusReset = true;
+
+        @Setting("UseTrigonometryOnAllKB")
+        private boolean UseTrigonometryOnAllKB = false;
+
+        @Setting("BetterSprintReductionOnAllKB")
+        private boolean BetterSprintReductionOnAllKB = false;
+    }
+
+    @Data
+    @NoArgsConstructor
+    @ConfigSerializable
+    public static class ExperimentalSettings {
+        @Setting("DoNotGoBackToOldVelocity")
+        private boolean DoNotGoBackToOldVelocity = false;
+    }
 }

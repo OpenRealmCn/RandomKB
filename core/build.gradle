@@ -1,6 +1,5 @@
 dependencies {
     compileOnly "org.spigotmc:spigot-api:${spigotApiVersion}-R0.1-SNAPSHOT"
-    rootProject.ext.nmsSpigotVersions.keySet().each { implementation project(":$it") }
 
     implementation("org.spongepowered:configurate-core:${configurateVersion}") {
         transitive = true

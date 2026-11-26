@@ -1,6 +1,7 @@
 package eu.shifo.pvp.v1_18_R2;
 
 import eu.shifo.pvp.RandomKB;
+import eu.shifo.pvp.config.Config;
 import lib.net.jafama.FastMath;
 import net.minecraft.network.protocol.game.PacketPlayOutEntityVelocity;
 import net.minecraft.server.level.EntityPlayer;
@@ -27,6 +28,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public class KnockbackEvent implements Listener {
+    private final Config config = RandomKB.getInstance().getConfigManager().getConfig();
     private static final Map<UUID, Boolean> SprintMap = new HashMap<>();
 
     @EventHandler
@@ -61,7 +63,7 @@ public class KnockbackEvent implements Listener {
             if (entity.D) {
                 entity.D = false;
                 event.setCancelled(true);
-                if (!RandomKB.NoOldVelocity()) {
+                if (!config.getExperimentalSettings().isDoNotGoBackToOldVelocity()) {
                     entity.g(CraftVector.toNMS(event.getVelocity()));
                 }
 
@@ -89,13 +91,13 @@ public class KnockbackEvent implements Listener {
             }
 
             double resistanceScale = 1.0;
-            if (RandomKB.KnockbackResistanceEnabled()) {
+            if (config.getOtherSettings().isKnockbackResistance()) {
                 resistanceScale -= victim.getAttribute(Attribute.GENERIC_KNOCKBACK_RESISTANCE).getValue();
             }
 
             EntityPlayer NMS_attacker = ((CraftPlayer) attacker).getHandle();
             EntityPlayer NMS_victim = ((CraftPlayer) victim).getHandle();
-            boolean bettersprint = RandomKB.BetterSprintDetectionEnabled();
+            boolean bettersprint = config.getOtherSettings().isBetterSprint();
             if (bettersprint) {
                 SprintMap.put(attacker.getUniqueId(), attacker.isSprinting());
             } else {
@@ -110,9 +112,9 @@ public class KnockbackEvent implements Listener {
             }
 
             double d2 = attacker.getLocation().getY() - victim.getLocation().getY();
-            double DistanceKBFriction = RandomKB.getDistanceKBFriction();
-            boolean isDistanceKBEnabled = RandomKB.isDistanceKBEnabled();
-            double Friction = RandomKB.getFriction();
+            double DistanceKBFriction = config.getDistanceKBFriction();
+            boolean isDistanceKBEnabled = config.getVerticalSettings().isEnableDistanceKB();
+            double Friction = config.getFriction();
             Vector oldVelocity = victim.getVelocity();
             double d3 = 0.0;
             if (isDistanceKBEnabled && !victim.isOnGround()) {
@@ -125,20 +127,20 @@ public class KnockbackEvent implements Listener {
                 d3 = d3 / FastMath.sqrt(d0 * d0 + d3 * d3 + d1 * d1) / DistanceKBFriction;
             }
 
-            double Horizontal = RandomKB.getHorizontal() * resistanceScale;
-            double ExtraHorizontal = RandomKB.getExtraHorizontal();
-            double Vertical = RandomKB.getVertical();
-            double ExtraVertical = RandomKB.getExtraVertical();
-            double KnockbackReductionHorizontal = RandomKB.getHorizontalKnockbackReduction();
-            double KnockbackReductionVertical = RandomKB.getVerticalKnockbackReduction();
-            double VerticalLimit = RandomKB.getVerticalLimit();
-            if (!victim.isOnGround() && RandomKB.airKnockback()) {
-                Vertical = RandomKB.getAirVertical();
+            double Horizontal = config.getHorizontal() * resistanceScale;
+            double ExtraHorizontal = config.getExtraHorizontal();
+            double Vertical = config.getVertical();
+            double ExtraVertical = config.getExtraVertical();
+            double KnockbackReductionHorizontal = config.getHorizontalSettings().getKnockbackReduction();
+            double KnockbackReductionVertical = config.getVerticalSettings().getKnockbackReduction();
+            double VerticalLimit = config.getVerticalSettings().getVerticalLimit();
+            if (!victim.isOnGround() && config.getVerticalSettings().isAirKnockback()) {
+                Vertical = config.getAirVertical();
             }
 
             Vertical *= resistanceScale;
             Vector velocity = new Vector(d0, d2, d1);
-            if (RandomKB.UseTrigonometry()) {
+            if (config.getOtherSettings().isUseTrigonometryOnAllKB()) {
                 velocity.copy(
                         new Vector(
                                 -FastMath.sin(attacker.getEyeLocation().getYaw() * Math.PI / 180.0) * Horizontal,
@@ -151,12 +153,12 @@ public class KnockbackEvent implements Listener {
             }
 
             NMS_victim.n(
-                    oldVelocity.getX() / Friction - (RandomKB.UseTrigonometry() ? -velocity.getX() : velocity.getX()),
+                    oldVelocity.getX() / Friction - (config.getOtherSettings().isUseTrigonometryOnAllKB() ? -velocity.getX() : velocity.getX()),
                     FastMath.min(VerticalLimit, oldVelocity.getY() / Friction + d3 + Vertical),
-                    oldVelocity.getZ() / Friction - (RandomKB.UseTrigonometry() ? -velocity.getZ() : velocity.getZ())
+                    oldVelocity.getZ() / Friction - (config.getOtherSettings().isUseTrigonometryOnAllKB() ? -velocity.getZ() : velocity.getZ())
             );
             velocity.copy(CraftVector.toBukkit(NMS_victim.da()));
-            if (RandomKB.DeltaKnockback()) {
+            if (config.getOtherSettings().isDeltaKnockback()) {
                 Vector delta = velocity.clone().subtract(oldVelocity);
                 velocity.copy(oldVelocity.clone().add(delta));
             }
@@ -173,7 +175,7 @@ public class KnockbackEvent implements Listener {
                 conditionB |= 256;
             }
 
-            if (RandomKB.KnockbackReductionOnAllKB()) {
+            if (config.getOtherSettings().isBetterSprintReductionOnAllKB()) {
                 conditionB |= 512;
             }
 
@@ -197,13 +199,13 @@ public class KnockbackEvent implements Listener {
 
             if (sprintStatus) {
                 NMS_victim.g(NMS_victim.da().d(KnockbackReductionHorizontal, KnockbackReductionVertical, KnockbackReductionHorizontal));
-                if (RandomKB.BetterSprintStatusReset()) {
+                if (config.getOtherSettings().isBetterSprintStatusReset()) {
                     SprintMap.put(victim.getUniqueId(), false);
                 }
             }
 
             NMS_victim.b.a(new PacketPlayOutEntityVelocity(NMS_victim));
-            if (!RandomKB.NoOldVelocity()) {
+            if (!config.getExperimentalSettings().isDoNotGoBackToOldVelocity()) {
                 NMS_victim.g(CraftVector.toNMS(oldVelocity));
             }
         }

@@ -1,0 +1,27 @@
+main: eu.shifo.pvp.Main
+name: RandomKB
+version: 1.55.5
+commands:
+  randomkb:
+    description: Configuration
+    usage: /randomkb <command>
+    # No root `permission:` here on purpose. Declaring one makes Bukkit reject
+    # non-ops before CommandManager runs, which would defeat per-subcommand
+    # grants. Authorization is handled per node in CommandManager.handle().
+
+permissions:
+  randomkb.command:
+    description: Access to /randomkb and its command listing.
+    default: op
+    children:
+      randomkb.command.*: true
+
+  randomkb.command.*:
+    description: Grants every RandomKB subcommand.
+    default: op
+    children:
+      randomkb.command.reload: true
+
+  randomkb.command.reload:
+    description: Reload the RandomKB configuration.
+    default: op

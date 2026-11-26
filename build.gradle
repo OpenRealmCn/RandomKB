@@ -1,0 +1,119 @@
+plugins {
+    id 'java'
+    id 'xyz.jpenilla.run-paper' version '3.0.2'
+}
+
+// NMS module -> the Spigot build its listener is compiled against.
+//
+// v1_19_R1 deliberately targets 1.19-R0.1 (1.19.0), NOT 1.19.2: the decompiled
+// listener uses the 1.19.0 obfuscation mapping, where Entity.de() returns the
+// motion vector and EntityPlayer.b is the PlayerConnection. 1.19.1 and later
+// renumbered every NMS member, so compiling this module against 1.19.2 fails and
+// would ship a jar that breaks on 1.19.0 servers.
+ext.nmsSpigotVersions = [
+        'v1_8_R3' : '1.8.8',
+        'v1_9_R2' : '1.9.4',
+        'v1_10_R1': '1.10.2',
+        'v1_11_R1': '1.11.2',
+        'v1_12_R1': '1.12.2',
+        'v1_13_R2': '1.13.2',
+        'v1_14_R1': '1.14.4',
+        'v1_15_R1': '1.15.2',
+        'v1_16_R3': '1.16.5',
+        'v1_17_R1': '1.17.1',
+        'v1_18_R2': '1.18.2',
+        'v1_19_R1': '1.19',
+]
+
+// The Bukkit API surface the plugin uses is stable across 1.19.x, so core, plugin
+// and every listener compile against one API artifact instead of per-version APIs.
+ext.spigotApiVersion = '1.19.2'
+
+// configurate must stay on 4.1.x: 4.2.0+ is Java 9 bytecode and cannot be
+// compiled against with options.release = 8. 4.1.2 is Java 8 throughout.
+ext.configurateVersion = '4.1.2'
+ext.snakeyamlVersion = '1.28'
+
+allprojects {
+    group = 'eu.shifo.pvp'
+    version = '1.55.5'
+
+    repositories {
+        mavenCentral()
+        // Spigot/CraftBukkit server jars (plain, Spigot-mapped) for every version above.
+        maven {
+            name = 'codemc'
+            url = 'https://repo.codemc.io/repository/nms/'
+        }
+        maven {
+            name = 'spigotmc'
+            url = 'https://hub.spigotmc.org/nexus/content/repositories/snapshots/'
+        }
+        maven {
+            name = 'minecraft'
+            url = 'https://libraries.minecraft.net'
+        }
+    }
+}
+
+subprojects {
+    apply plugin: 'java'
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        // Ships to 1.8-era servers, so every module emits Java 8 bytecode even
+        // though the build itself runs on a modern JDK.
+        options.release = 8
+        options.compilerArgs << '-nowarn'
+    }
+}
+
+// Each listener is compiled against its own server jar. The server jar is
+// compileOnly: it must never be shaded into the plugin.
+configure(subprojects.findAll { it.name in rootProject.ext.nmsSpigotVersions.keySet() }) { p ->
+    p.dependencies {
+        implementation project(':core')
+        compileOnly "org.spigotmc:spigot-api:${spigotApiVersion}-R0.1-SNAPSHOT"
+        compileOnly("org.spigotmc:spigot:${rootProject.ext.nmsSpigotVersions[p.name]}-R0.1-SNAPSHOT") {
+            // The server POM drags in jline, log4j, oshi, authlib, ... none of which
+            // the listeners reference.
+            transitive = false
+        }
+    }
+}
+
+configure(project(':v1_19_R1')) {
+    dependencies {
+        // PlayerConnection#a(Packet) exposes Brigadier types in its signature.
+        compileOnly 'com.mojang:brigadier:1.0.18'
+    }
+}
+
+tasks {
+    runServer {
+        minecraftVersion("1.8.8")
+        systemProperty("com.mojang.eula.agree", "true")
+        jvmArgs("-Xmx2G", "-Xms2G")
+        runDirectory(file("run"))
+    }
+}
+
+// run-paper installs whatever the root project's `jar` task produces. This
+// project has no sources of its own, so that jar was a 261-byte empty archive
+// and the server failed with "Jar does not contain plugin.yml".
+//
+// Instead of wiring the run task to another project, make the root `jar` task
+// itself package :dist's runtime classpath - i.e. the same content as
+// :dist's fatJar. No new tasks; `jar` becomes the distributable artifact.
+tasks.named('jar', Jar) {
+    dependsOn ':dist:fatJar'
+
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+    // Take the already-merged fat jar as the sole input, then unpack it so this
+    // task's archive is byte-for-byte the plugin (plugin.yml, classes, jafama).
+    from({ zipTree(tasks.findByPath(':dist:fatJar').archiveFile.get().asFile) }) {
+        exclude 'META-INF/MANIFEST.MF'
+        exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
+    }
+}

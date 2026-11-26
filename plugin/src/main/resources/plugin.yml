@@ -1,0 +1,79 @@
+main: eu.shifo.pvp.VersionManager.Main
+name: RandomKB
+version: 1.55.5
+commands:
+  randomkb:
+    description: Configuration
+    usage: /randomkb <command>
+    # No root `permission:` here on purpose. Declaring one makes Bukkit reject
+    # non-ops before CommandManager runs, which would defeat per-subcommand
+    # grants. Authorization is handled per node in CommandManager.handle().
+
+permissions:
+  randomkb.command:
+    description: Access to /randomkb and its command listing.
+    default: op
+    children:
+      randomkb.command.*: true
+
+  randomkb.command.*:
+    description: Grants every RandomKB subcommand.
+    default: op
+    children:
+      randomkb.command.sethorkb: true
+      randomkb.command.setverkb: true
+      randomkb.command.setfrictionkb: true
+      randomkb.command.setdistkbfriction: true
+      randomkb.command.distancekb: true
+      randomkb.command.airknockback: true
+      randomkb.command.bettersprint: true
+      randomkb.command.bettersprintreductiononallkb: true
+      randomkb.command.bettersprintstatusreset: true
+      randomkb.command.usetrigonometryonallkb: true
+      randomkb.command.deltaknockback: true
+      randomkb.command.knockbackresistance: true
+      randomkb.command.donotgobacktooldvelocity: true
+      randomkb.command.reload: true
+
+  randomkb.command.sethorkb:
+    description: Set horizontal knockback ranges.
+    default: op
+  randomkb.command.setverkb:
+    description: Set vertical knockback ranges.
+    default: op
+  randomkb.command.setfrictionkb:
+    description: Set friction knockback range.
+    default: op
+  randomkb.command.setdistkbfriction:
+    description: Set distance knockback friction range.
+    default: op
+  randomkb.command.distancekb:
+    description: Toggle distance knockback.
+    default: op
+  randomkb.command.airknockback:
+    description: Toggle air knockback.
+    default: op
+  randomkb.command.bettersprint:
+    description: Toggle better sprint detection.
+    default: op
+  randomkb.command.bettersprintreductiononallkb:
+    description: Toggle better sprint reduction on all knockback.
+    default: op
+  randomkb.command.bettersprintstatusreset:
+    description: Toggle better sprint status reset.
+    default: op
+  randomkb.command.usetrigonometryonallkb:
+    description: Toggle trigonometry on all knockback.
+    default: op
+  randomkb.command.deltaknockback:
+    description: Toggle delta knockback.
+    default: op
+  randomkb.command.knockbackresistance:
+    description: Toggle knockback resistance.
+    default: op
+  randomkb.command.donotgobacktooldvelocity:
+    description: Toggle returning to old velocity.
+    default: op
+  randomkb.command.reload:
+    description: Reload the RandomKB configuration.
+    default: op

@@ -1,0 +1,13 @@
+# Normalize line endings so the project builds on every OS.
+* text=auto eol=lf
+
+# Windows-only scripts need CRLF to run.
+*.bat text eol=crlf
+
+# The Unix wrapper must stay LF or it fails with "bad interpreter" on Linux/macOS.
+gradlew text eol=lf
+
+# Binary-ish assets must never be converted.
+*.jar binary
+*.png binary
+*.jpg binary

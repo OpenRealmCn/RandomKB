@@ -1,0 +1,64 @@
+// Distribution: merges core, plugin and all twelve listeners into a single
+// plugin jar, mirroring the original maven-shade-plugin setup.
+//
+// Shadow is used (rather than the previous plain Jar task) for one deliberate
+// reason: the server bundles its own `org.yaml.snakeyaml`, and configurate
+// needs a different version than 1.8.x servers ship. Without relocation the
+// server's copy wins and enabling the plugin dies with
+// `NoSuchMethodError: ParserImpl.<init>(Scanner)`.
+// Relocating configurate + snakeyaml under `eu.shifo.pvp.lib` isolates them.
+plugins {
+    id 'java'
+    id 'com.gradleup.shadow'
+}
+
+dependencies {
+    // :plugin drags in :core and every NMS module transitively.
+    implementation project(':plugin')
+    implementation project(':core')
+    implementation "org.spongepowered:configurate-core:${configurateVersion}"
+    implementation "org.spongepowered:configurate-yaml:${configurateVersion}"
+    implementation "org.yaml:snakeyaml:${snakeyamlVersion}"
+}
+
+tasks.register('fatJar', com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar) {
+    group = 'build'
+    description = 'Builds the single distributable RandomKB plugin jar.'
+
+    archiveBaseName = 'randomkb'
+    archiveClassifier = ''
+    archiveVersion = project.version
+
+    mergeServiceFiles()
+
+    // Relocate the YAML stack so the server's bundled snakeyaml cannot shadow it.
+    // `relocate` rewrites references in our own classes too, which is what makes
+    // ConfigManager resolve the isolated copy.
+    relocate('org.spongepowered.configurate', 'eu.shifo.pvp.lib.configurate')
+    relocate('io.leangen.geantyref', 'eu.shifo.pvp.lib.geantyref')
+    relocate('org.yaml.snakeyaml', 'eu.shifo.pvp.lib.snakeyaml')
+
+    // A manually registered ShadowJar does not inherit the plugin's default
+    // contents, so the project output and runtime dependencies are declared here.
+    // `configurations` inside a ShadowJar refers to its own include-set, hence
+    // the explicit `project.configurations`.
+    from sourceSets.main.output
+    from { project.configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }
+
+    exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'META-INF/MANIFEST.MF'
+}
+
+// The plain (empty) dist-<version>.jar is noise; the fat jar replaces it.
+tasks.named('jar') {
+    enabled = false
+}
+
+tasks.named('assemble') {
+    dependsOn tasks.named('fatJar')
+}
+
+// Shadow also registers its own default `shadowJar`; it would duplicate fatJar's
+// output under a different name, so it is switched off.
+tasks.named('shadowJar') {
+    enabled = false
+}

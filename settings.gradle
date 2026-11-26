@@ -1,0 +1,28 @@
+// Shadow is applied only to :dist (declared in its own build script); this
+// declares the version once for that subproject. Not applied to the root
+// project, so `runServer` keeps using the root `jar` task.
+pluginManagement {
+    plugins {
+        id 'com.gradleup.shadow' version '9.0.0-rc2'
+    }
+}
+
+rootProject.name = 'randomkb'
+
+// One module per NMS revision the plugin supports. This list must stay in sync
+// with the Bukkit.getVersion() dispatch in plugin/src/main/java/eu/shifo/pvp/VersionManager/Main.java
+include 'core'
+include 'plugin'
+include 'dist'
+include 'v1_8_R3'
+include 'v1_9_R2'
+include 'v1_10_R1'
+include 'v1_11_R1'
+include 'v1_12_R1'
+include 'v1_13_R2'
+include 'v1_14_R1'
+include 'v1_15_R1'
+include 'v1_16_R3'
+include 'v1_17_R1'
+include 'v1_18_R2'
+include 'v1_19_R1'

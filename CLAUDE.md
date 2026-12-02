@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this project is
 
-**RandomKB 1.55.5** — a Spigot PvP plugin that replaces vanilla knockback with configurable, randomized knockback.
+**RandomKB 1.55.6** — a Spigot PvP plugin that replaces vanilla knockback with configurable, randomized knockback.
 Originally a Maven multi-module build; migrated to **Gradle multi-project** (this layout).
 
 The Java sources are **decompiler output** from the released jar, not hand-written code. Do not "clean up" what look
@@ -29,8 +29,8 @@ cannot run it — `--release` does not exist there.
 
 Artifacts (entry-for-entry identical):
 
-- `dist/build/libs/randomkb-1.55.5.jar` — produced by `:dist:fatJar`.
-- `build/libs/randomkb-1.55.5.jar` — the root `jar` task, which unpacks the fat jar. **This is the one `runServer`
+- `dist/build/libs/randomkb-1.55.6.jar` — produced by `:dist:fatJar`.
+- `build/libs/randomkb-1.55.6.jar` — the root `jar` task, which unpacks the fat jar. **This is the one `runServer`
   installs**, because the `xyz.jpenilla.run-paper` plugin is applied to the root project and resolves the plugin jar via
   that project's `jar` task. With no sources at the root, the default `jar` used to emit a 261-byte empty archive and
   the server died with `Invalid plugin.yml: Jar does not contain plugin.yml`; the root `jar` task is now configured to
@@ -44,8 +44,8 @@ There are no tests (`test NO-SOURCE` in every module) and nothing to lint. Verif
 matching Spigot server:
 
 ```
-[INFO]: [RandomKB] Loading RandomKB v1.55.5
-[INFO]: [RandomKB] Enabling RandomKB v1.55.5
+[INFO]: [RandomKB] Loading RandomKB v1.55.6
+[INFO]: [RandomKB] Enabling RandomKB v1.55.6
 ```
 
 and `plugins/RandomKB/config.yml` appearing after first boot. Note the listener only registers when

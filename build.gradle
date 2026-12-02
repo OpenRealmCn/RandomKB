@@ -24,7 +24,7 @@ ext.configurateVersion = '4.1.2'
 
 allprojects {
     group = 'eu.shifo.pvp'
-    version = '1.55.5'
+    version = '1.55.6'
 
     repositories {
         mavenCentral()

@@ -2,7 +2,7 @@
 
 RandomKB 是一个替换原版击退的 Spigot PvP 插件。水平、垂直、摩擦等参数都可以写成随机区间，每次命中在区间内取值，同样的对刀不会每次都是同一个击退距离。
 
-当前版本 1.55.5，支持 Minecraft 1.8.8 到 1.19。适用于 Spigot 系服务端（Spigot、Paper），不需要安装其他插件。
+当前版本 1.55.6，支持 Minecraft 1.8.8 到 1.19。适用于 Spigot 系服务端（Spigot、Paper），不需要安装其他插件。
 
 ## 支持的服务端版本
 
@@ -30,14 +30,14 @@ RandomKB 是一个替换原版击退的 Spigot PvP 插件。水平、垂直、�
 
 ## 安装
 
-1. 把 `randomkb-1.55.5.jar` 放进服务端的 `plugins/` 目录。
+1. 把 `randomkb-1.55.6.jar` 放进服务端的 `plugins/` 目录。
 2. 重启服务器。首次启动会生成 `plugins/RandomKB/config.yml`。
 3. 修改配置后执行 `/randomkb reload`，或者重启服务器。
 
 两个构建产物内容一致，装哪个都行：
 
-- `dist/build/libs/randomkb-1.55.5.jar`
-- `build/libs/randomkb-1.55.5.jar`
+- `dist/build/libs/randomkb-1.55.6.jar`
+- `build/libs/randomkb-1.55.6.jar`
 
 ## 命令与权限
 
@@ -112,8 +112,8 @@ RandomKB 是一个替换原版击退的 Spigot PvP 插件。水平、垂直、�
 
 ```bash
 ./gradlew build            # 编译全部模块，生成两个插件 jar
-./gradlew :dist:fatJar     # 只生成 dist/build/libs/randomkb-1.55.5.jar
-./gradlew :jar             # 生成根目录 build/libs/randomkb-1.55.5.jar（会先构建 dist）
+./gradlew :dist:fatJar     # 只生成 dist/build/libs/randomkb-1.55.6.jar
+./gradlew :jar             # 生成根目录 build/libs/randomkb-1.55.6.jar（会先构建 dist）
 ./gradlew runServer        # 把 jar 装进 run/，启动 Paper 1.8.8 做手测
 ```
 
@@ -122,8 +122,8 @@ Windows 上用 `gradlew.bat`。`runServer` 第一次运行会下载 Paper 1.8.8 
 产物是 Java 8 字节码（`options.release = 8`），可以跑在 1.8 服务端的 Java 8 上。仓库没有单元测试，验证方式是启动对应版本的服务端，确认日志里出现：
 
 ```text
-[RandomKB] Loading RandomKB v1.55.5
-[RandomKB] Enabling RandomKB v1.55.5
+[RandomKB] Loading RandomKB v1.55.6
+[RandomKB] Enabling RandomKB v1.55.6
 ```
 
 并且生成了 `plugins/RandomKB/config.yml`。

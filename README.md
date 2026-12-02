@@ -1,8 +1,32 @@
 # RandomKB
 
+> **这个仓库不是原创插件。** 它是把原版 RandomKB 的发布 jar 反编译后修改而来的二次开发版，原作者是 `dnsuyz`（Discord `liseg`）。原插件发布页：<https://www.spigotmc.org/resources/randomkb.48891/>
+>
+> 如果只想用原版插件，请去上面的 SpigotMC 页面下载并支持原作者。本仓库的改动、问题和支持都与原作者无关，不要拿本仓库的问题去打扰他。
+
 RandomKB 是一个替换原版击退的 Spigot PvP 插件。水平、垂直、摩擦等参数都可以写成随机区间，每次命中在区间内取值，同样的对刀不会每次都是同一个击退距离。
 
 当前版本 1.55.6，支持 Minecraft 1.8.8 到 1.19。适用于 Spigot 系服务端（Spigot、Paper），不需要安装其他插件。
+
+## 与原版的关系
+
+| | |
+| --- | --- |
+| 原插件 | RandomKB，作者 dnsuyz（Discord `liseg`） |
+| 原插件地址 | <https://www.spigotmc.org/resources/randomkb.48891/> |
+| 本仓库起点 | 原版 1.55.5 的发布 jar，反编译后重建为 Gradle 多模块工程 |
+| 本仓库性质 | 未获原作者背书的二次修改，非官方版本 |
+
+仓库里的 Java 源码来自反编译，不是原作者提供的源码。因此代码里保留了混淆后的 NMS 名称和反编译产生的短变量名，这些不是原作者的手写风格，也请不要再批量重命名。
+
+1.55.6 相对原版 1.55.5 的改动：
+
+- 构建方式从 Maven 多模块换成 Gradle 多模块，依赖改为从 CodeMC 拉取，不再用本地 `systemPath` jar。
+- 配置读写换成 configurate 对象映射，重写了 `ConfigManager`。
+- 命令层目前只保留 `/randomkb reload`。原版的其他 13 个子命令（`sethorkb`、`setverkb`、`setfrictionkb`、`setdistkbfriction`、`distancekb`、`airknockback`、`bettersprint`、`bettersprintstatusreset`、`deltaknockback`、`knockbackresistance`、`donotgobacktooldvelocity`、`usetrigonometryonallkb`、`bettersprintreductiononallkb`）在这份代码里已被删除，目前只能直接改 `config.yml` 再 reload。
+- 击退计算本身没有改动：12 个监听器只是把读取 `RandomKB` 静态字段改成读取 `ConfigManager` 里的配置对象，公式、分支和 NMS 调用都保持原样。
+
+如果你发现本仓库的行为和原版不一致，那大概率是本仓库的改动导致的，请提到本仓库的 issue，而不是原插件页面。如果你的服务器依赖那些已被删除的子命令，请使用原版插件。
 
 ## 支持的服务端版本
 
@@ -30,6 +54,8 @@ RandomKB 是一个替换原版击退的 Spigot PvP 插件。水平、垂直、�
 
 ## 安装
 
+> 这是二次开发版。如果你想要原作者发布的版本，去 [SpigotMC 原页面](https://www.spigotmc.org/resources/randomkb.48891/) 下载。两者不要同时装。
+
 1. 把 `randomkb-1.55.6.jar` 放进服务端的 `plugins/` 目录。
 2. 重启服务器。首次启动会生成 `plugins/RandomKB/config.yml`。
 3. 修改配置后执行 `/randomkb reload`，或者重启服务器。
@@ -48,7 +74,9 @@ RandomKB 是一个替换原版击退的 Spigot PvP 插件。水平、垂直、�
 
 权限节点默认都是 `op`。`randomkb.command.*` 一次授予全部子命令，`randomkb.command` 只管命令列表本身。`plugin.yml` 没有给 `randomkb` 声明根权限，所以能不能执行由子命令节点决定，只给某个玩家 `randomkb.command.reload` 就能让他只用 reload。节点在 `plugin.yml` 里声明过才会对非 OP 玩家生效。
 
-当前版本只有 `reload` 一个子命令，命令框架在 `core/src/main/java/eu/shifo/pvp/command`。子命令名支持 Tab 补全，补全列表按玩家实际权限过滤。
+当前版本只有 `reload` 一个子命令，这是相对原版的删减：原版有 14 个子命令用来在线改参数，本仓库只保留了 reload，其余参数直接改 `config.yml`。命令框架在 `core/src/main/java/eu/shifo/pvp/command`。子命令名支持 Tab 补全，补全列表按玩家实际权限过滤。
+
+需要原版那一套在线改参数的子命令，请用 [原版插件](https://www.spigotmc.org/resources/randomkb.48891/)。
 
 ## 配置
 

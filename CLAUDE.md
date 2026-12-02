@@ -7,6 +7,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 **RandomKB 1.55.6** — a Spigot PvP plugin that replaces vanilla knockback with configurable, randomized knockback.
 Originally a Maven multi-module build; migrated to **Gradle multi-project** (this layout).
 
+**This is not the original plugin.** It is a decompiled and modified build of RandomKB by `dnsuyz` (Discord `liseg`),
+published at <https://www.spigotmc.org/resources/randomkb.48891/>. The upstream release is 1.55.5; this repo starts from
+that jar. Do not present this repository as the original work, and do not send this repo's issues upstream. The README
+carries the attribution users see; keep it accurate if the fork's relationship to upstream changes.
+
 The Java sources are **decompiler output** from the released jar, not hand-written code. Do not "clean up" what look
 like style artifacts — they are faithful to the shipped behavior:
 
